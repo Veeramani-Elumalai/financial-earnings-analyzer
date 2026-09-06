@@ -2,7 +2,13 @@ import pytest
 from unittest.mock import MagicMock
 from app.rag.retriever import TranscriptRetriever
 from app.rag.qa_service import QAService
-from app.rag.llm import LLMService
+from app.rag.llm import LLMService, extract_text_from_response
+
+
+def test_extract_text_from_response():
+    assert extract_text_from_response("Hello World") == "Hello World"
+    assert extract_text_from_response(["Hello", "World"]) == "Hello\nWorld"
+    assert extract_text_from_response([{"type": "text", "text": "Part 1"}, {"text": "Part 2"}]) == "Part 1\nPart 2"
 
 
 def test_retriever_basic_search():
@@ -37,7 +43,7 @@ def test_qa_service_empty_question():
         qa_service.answer_question(question="   ")
 
 
-def test_qa_service_with_mocked_llm():
+def test_qa_service_with_mocked_gemini_llm():
     mock_llm = MagicMock(spec=LLMService)
     mock_llm.is_configured.return_value = True
     mock_llm.generate_answer.return_value = "**Summary**: Management stated revenue grew by 16% to $22.3B."
@@ -58,7 +64,7 @@ def test_qa_service_with_mocked_llm():
     mock_llm.generate_answer.assert_called_once()
 
 
-def test_qa_service_unconfigured_api_key():
+def test_qa_service_unconfigured_gemini_api_key():
     mock_llm = MagicMock(spec=LLMService)
     mock_llm.is_configured.return_value = False
 
@@ -69,5 +75,5 @@ def test_qa_service_unconfigured_api_key():
     )
 
     assert response["error"] == "MISSING_API_KEY"
-    assert "AI analysis is not configured" in response["answer"]
+    assert "Gemini API is not configured" in response["answer"]
     assert len(response["sources"]) > 0  # Retrieval still works!

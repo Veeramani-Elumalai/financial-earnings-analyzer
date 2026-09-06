@@ -461,13 +461,13 @@ export default function App() {
                       <div className="p-4 bg-amber-950/40 border border-amber-500/30 rounded-xl space-y-2">
                         <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
                           <AlertCircle className="w-4 h-4" />
-                          OpenAI API Key Not Configured
+                          Gemini API Key Not Configured
                         </div>
                         <p className="text-xs text-slate-300 leading-relaxed">
-                          ChromaDB similarity retrieval successfully returned <strong className="text-cyan-300">{item.retrieval_count} relevant transcript passages</strong> below! However, LLM answer synthesis requires an OpenAI API key.
+                          ChromaDB similarity retrieval successfully returned <strong className="text-cyan-300">{item.retrieval_count} relevant transcript passages</strong> below! However, LLM answer synthesis requires a Gemini API key.
                         </p>
                         <div className="p-2 bg-slate-950 rounded font-mono text-[11px] text-amber-400 border border-amber-900/50">
-                          Add <code>OPENAI_API_KEY=your_key</code> to <code>backend/.env</code> and restart the backend server.
+                          Add <code>GEMINI_API_KEY=your_key</code> to <code>backend/.env</code> and restart the backend server.
                         </div>
                       </div>
                     ) : (

@@ -46,7 +46,7 @@ class QAService:
         Executes complete RAG pipeline:
         1. Retrieve top_k relevant transcript chunks with metadata filtering.
         2. Format retrieved context block.
-        3. Invoke LLM with strict grounding prompt.
+        3. Invoke Gemini LLM with strict grounding prompt.
         4. Return structured grounded answer + sources.
         """
         if not question or not question.strip():
@@ -70,12 +70,11 @@ class QAService:
                 "retrieval_count": 0
             }
 
-        # 3. Check if LLM is configured
+        # 3. Check if Gemini API is configured
         if not self.llm_service.is_configured():
-            # Return custom configuration notice without failing vector search
             return {
                 "question": question,
-                "answer": "AI analysis is not configured. Add OPENAI_API_KEY to backend/.env and restart the backend.",
+                "answer": "Gemini API is not configured. Add GEMINI_API_KEY to backend/.env.",
                 "sources": sources,
                 "retrieval_count": len(sources),
                 "error": "MISSING_API_KEY"
@@ -95,7 +94,7 @@ class QAService:
         context_str = "\n\n".join(context_blocks)
         prompt = SYSTEM_PROMPT.format(context=context_str, question=question.strip())
 
-        # 5. Synthesize grounded answer
+        # 5. Synthesize grounded answer using Gemini
         answer_text = self.llm_service.generate_answer(prompt)
 
         return {

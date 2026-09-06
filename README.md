@@ -1,13 +1,13 @@
 # Financial Earnings Call Analyzer 📈🤖
 
-An enterprise-grade, production-quality RAG (Retrieval-Augmented Generation) application designed for financial analysts and investors. It enables querying quarterly earnings-call transcripts using natural language, retrieving grounded passages, and synthesizing precise financial insights with exact source citations.
+An enterprise-grade, production-quality RAG (Retrieval-Augmented Generation) application designed for financial analysts and investors. It enables querying quarterly earnings-call transcripts using natural language, retrieving grounded passages, and synthesizing precise financial insights with exact source citations powered by **Google Gemini**.
 
 ---
 
 ## 🎯 What It Does
 
 - **Natural Language Transcript Queries**: Ask questions about revenue, gross margins, supply chain bottlenecks, management guidance, or forward risks.
-- **Genuine RAG Pipeline**: Uses ChromaDB vector similarity search to find the most relevant transcript passages and synthesizes an answer grounded strictly in those passages.
+- **Genuine RAG Pipeline**: Uses ChromaDB vector similarity search to retrieve top transcript passages and synthesizes an answer grounded strictly in those passages using Google Gemini.
 - **Source Citation & Grounding**: Displays exact retrieved transcript snippets, speaker names, financial metrics, and similarity relevance scores alongside the answer.
 - **RAG Transparency**: Provides an expandable breakdown showing the exact query, chunk count, and metadata filters applied.
 - **Financial Research Dashboard**: Modern UI with company/ticker selection (Apple AAPL, Microsoft MSFT), period selectors, sample prompt cards, and live system status indicators.
@@ -20,7 +20,7 @@ An enterprise-grade, production-quality RAG (Retrieval-Augmented Generation) app
 USER QUESTION (e.g., "What supply chain risks were mentioned?")
          │
          ▼
-[ Query Embedding ] ──> (OpenAI / Local Deterministic Embedding)
+[ Query Embedding ] ──> (Deterministic Local Embedding)
          │
          ▼
 [ ChromaDB Vector Search ] ──> (Filtered by metadata: ticker="AAPL", quarter="Q4", year=2023)
@@ -29,7 +29,7 @@ USER QUESTION (e.g., "What supply chain risks were mentioned?")
 [ Top Relevant Passages ] ──> (Retrieved top_k=4 chunks with text, speaker & scores)
          │
          ▼
-[ LLM Grounded Prompt ] ──> (Strict financial system prompt: answer ONLY from context)
+[ Gemini Grounded Prompt ] ──> (Strict financial system prompt: answer ONLY from context)
          │
          ▼
 [ Grounded Financial Insight ] + [ Source Citation Passages ]
@@ -41,7 +41,8 @@ USER QUESTION (e.g., "What supply chain risks were mentioned?")
 
 - **Frontend**: React 18, Vite, Tailwind CSS, Lucide Icons, Recharts
 - **Backend**: Python 3.10+, FastAPI, Uvicorn, Pydantic v2
-- **AI / RAG**: LangChain, ChromaDB, OpenAI Embeddings / Chat (fallback ready)
+- **AI / LLM**: Google Gemini (`gemini-1.5-flash`), LangChain Google GenAI
+- **Vector DB**: ChromaDB
 
 ---
 
@@ -101,17 +102,16 @@ Open `http://localhost:5173` in your browser.
 PORT=8000
 ENVIRONMENT=development
 
-# AI & LLM Settings
-OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
-EMBEDDING_MODEL=text-embedding-3-small
+# AI & LLM Settings (Google Gemini)
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-1.5-flash
 
 # Vector Database Configuration
 CHROMA_DB_DIR=./chroma_db
 CHROMA_COLLECTION_NAME=earnings_call_transcripts
 ```
 
-*Note: If `OPENAI_API_KEY` is omitted, the vector search pipeline and UI continue working cleanly with local embeddings and source passage retrieval.*
+*Note: If `GEMINI_API_KEY` is unconfigured, vector similarity search and UI source passage retrieval continue working cleanly without crashing, returning exact source passages and a clear setup notification.*
 
 ---
 
@@ -123,7 +123,7 @@ CHROMA_COLLECTION_NAME=earnings_call_transcripts
 | `/api/v1/vector-store/status` | `GET` | Collection chunk count and persistence status |
 | `/api/v1/ingest` | `POST` | Processes transcripts in `data/transcripts/` into ChromaDB |
 | `/api/v1/search` | `POST` | Similarity retrieval endpoint (without LLM synthesis) |
-| `/api/v1/qa` | `POST` | Complete RAG pipeline: returns grounded answer + source citations |
+| `/api/v1/qa` | `POST` | Complete RAG pipeline: returns Gemini grounded answer + source citations |
 
 ---
 
