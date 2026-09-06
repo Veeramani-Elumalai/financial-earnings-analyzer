@@ -11,30 +11,53 @@ import {
   Activity,
   ChevronRight,
   MessageSquare,
-  Sparkles
+  Sparkles,
+  RefreshCw,
+  Layers
 } from 'lucide-react';
 
 export default function App() {
   const [health, setHealth] = useState(null);
+  const [vectorStore, setVectorStore] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [ingesting, setIngesting] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetch('/api/v1/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        setHealth(data);
+  const fetchStatus = () => {
+    setLoading(true);
+    Promise.all([
+      fetch('/api/v1/health').then((r) => r.json()),
+      fetch('/api/v1/vector-store/status').then((r) => r.json())
+    ])
+      .then(([healthData, vsData]) => {
+        setHealth(healthData);
+        setVectorStore(vsData);
         setLoading(false);
       })
       .catch((err) => {
-        console.error('Health check failed:', err);
+        console.error('Status fetch failed:', err);
         setError(err.message);
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchStatus();
   }, []);
+
+  const handleRunIngestion = () => {
+    setIngesting(true);
+    fetch('/api/v1/ingest', { method: 'POST' })
+      .then((res) => res.json())
+      .then((data) => {
+        setIngesting(false);
+        fetchStatus();
+      })
+      .catch((err) => {
+        console.error('Ingestion failed:', err);
+        setIngesting(false);
+      });
+  };
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
@@ -81,6 +104,21 @@ export default function App() {
                   Q3 2023
                 </div>
               </div>
+            </div>
+
+            {/* Ingestion Trigger Button */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                Knowledge Base Ingestion
+              </label>
+              <button
+                onClick={handleRunIngestion}
+                disabled={ingesting}
+                className="w-full py-2.5 px-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 text-slate-950 font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition shadow-md shadow-cyan-950/40"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${ingesting ? 'animate-spin' : ''}`} />
+                {ingesting ? 'Indexing Transcripts...' : 'Ingest Transcripts'}
+              </button>
             </div>
 
             <div>
@@ -130,56 +168,77 @@ export default function App() {
         {/* Top Navbar */}
         <header className="h-16 border-b border-slate-800 bg-slate-900/40 px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold text-slate-200">Financial Earnings Call Analyzer Shell</h2>
+            <h2 className="text-base font-semibold text-slate-200">Financial Earnings Call Analyzer</h2>
             <span className="px-2 py-0.5 text-xs font-mono bg-cyan-950 text-cyan-400 border border-cyan-800 rounded">
-              v0.1.0 MVP
+              v0.2.0 Phase 2
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-slate-500" />
-              ChromaDB Index: Ready
+
+          {/* Real ChromaDB Vector Store Status Indicator */}
+          <div className="flex items-center gap-4 text-xs font-mono">
+            <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+              <Database className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-slate-300">ChromaDB:</span>
+              {vectorStore?.is_empty ? (
+                <span className="text-amber-400 flex items-center gap-1">
+                  ● Empty (0 chunks)
+                </span>
+              ) : (
+                <span className="text-emerald-400 flex items-center gap-1">
+                  ● {vectorStore?.total_chunks ?? 0} chunks indexed
+                </span>
+              )}
             </div>
           </div>
         </header>
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
-          {/* Welcome Scaffolding Banner */}
+          {/* Phase 2 Banner */}
           <div className="p-6 bg-gradient-to-br from-slate-900 via-slate-900/80 to-cyan-950/30 border border-cyan-500/20 rounded-2xl shadow-xl">
             <div className="flex items-start gap-4">
               <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 rounded-xl shrink-0">
-                <MessageSquare className="w-6 h-6" />
+                <Layers className="w-6 h-6" />
               </div>
               <div className="space-y-2">
                 <h3 className="text-lg font-semibold text-slate-100">
-                  Phase 1 Initialization Complete
+                  Phase 2 RAG Ingestion Engine Ready
                 </h3>
                 <p className="text-sm text-slate-300 leading-relaxed max-w-3xl">
-                  The frontend dashboard shell and backend FastAPI server are initialized. Ready for Phase 2: Ingestion pipeline, semantic chunking with metadata, ChromaDB vector indexing, and grounded RAG answer synthesis.
+                  Transcripts are cleaned, metadata-tagged, recursively split, and stored in persistent ChromaDB. Ready for Phase 3 similarity retrieval, context injection, and grounded LLM answer synthesis.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Health Status Diagnostic Card */}
-          <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-cyan-400" />
-                Backend Connection Status
-              </h4>
-              <span className="text-xs font-mono text-slate-500">GET /api/v1/health</span>
+          {/* Diagnostics Grid */}
+          <div className="grid grid-cols-2 gap-6">
+            {/* Vector Database Card */}
+            <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  <Database className="w-4 h-4 text-cyan-400" />
+                  Vector Store Status
+                </h4>
+                <span className="text-xs font-mono text-slate-500">GET /api/v1/vector-store/status</span>
+              </div>
+              <div className="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-300 border border-slate-800/80 overflow-x-auto">
+                <pre>{JSON.stringify(vectorStore, null, 2)}</pre>
+              </div>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-300 border border-slate-800/80 overflow-x-auto">
-              {loading ? (
-                <div className="text-slate-500">Pinging backend health endpoint...</div>
-              ) : error ? (
-                <div className="text-rose-400">Error connecting to API backend: {error}</div>
-              ) : (
+            {/* Health Endpoint Card */}
+            <div className="p-5 bg-slate-900/50 border border-slate-800 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-cyan-400" />
+                  API Health Status
+                </h4>
+                <span className="text-xs font-mono text-slate-500">GET /api/v1/health</span>
+              </div>
+              <div className="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-300 border border-slate-800/80 overflow-x-auto">
                 <pre>{JSON.stringify(health, null, 2)}</pre>
-              )}
+              </div>
             </div>
           </div>
         </div>
