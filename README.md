@@ -138,6 +138,29 @@ cd backend
 
 ---
 
+## 🚀 Deployment
+
+### 1. Deploy Backend (Render / Railway / Docker)
+
+Because the FastAPI backend bundles ChromaDB and persists a vector store directory, deploy it as a persistent Python or Docker web service (Render, Railway, or Fly.io) rather than a size-limited serverless function. The backend automatically ingests `backend/data/transcripts/` on startup if the ChromaDB collection is empty.
+
+**Render (via `render.yaml` Blueprint):**
+1. Create a new **Blueprint** (or **Web Service** with Root Directory `backend`) connected to this repository.
+2. Set `GEMINI_API_KEY` in the Render Environment Variables dashboard.
+3. Optional: set `ALLOWED_ORIGINS` to your deployed Vercel frontend URL (e.g., `https://your-app.vercel.app`).
+4. Verify `/api/v1/health` returns `{"status": "ok", ...}` and copy your backend URL (e.g., `https://financial-earnings-analyzer-api.onrender.com`).
+
+### 2. Deploy Frontend (Vercel)
+
+The repository includes root [`vercel.json`](vercel.json) (and [`frontend/vercel.json`](frontend/vercel.json)) so Vercel builds the `frontend/` Vite app cleanly.
+
+1. Import this repository in Vercel (leave Root Directory as `.` or set it to `frontend`).
+2. Add Environment Variable:
+   - `VITE_API_BASE_URL` = your deployed backend URL (e.g., `https://financial-earnings-analyzer-api.onrender.com`, no trailing slash).
+3. Deploy (or trigger **Redeploy** after setting `VITE_API_BASE_URL` so Vite bakes it into the production bundle).
+
+---
+
 ## ⚠️ Disclaimer & Limitations
 
 - The transcripts provided in `backend/data/transcripts/` are sample demo fixtures for pipeline evaluation.

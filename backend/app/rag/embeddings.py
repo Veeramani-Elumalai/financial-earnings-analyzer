@@ -2,7 +2,6 @@ import os
 import hashlib
 from typing import List
 from langchain_core.embeddings import Embeddings
-from langchain_openai import OpenAIEmbeddings
 
 
 class DeterministicFakeEmbedding(Embeddings):
@@ -41,6 +40,8 @@ def get_embedding_function() -> Embeddings:
 
     if api_key and api_key != "your_openai_api_key_here":
         try:
+            from langchain_openai import OpenAIEmbeddings
+
             return OpenAIEmbeddings(
                 openai_api_key=api_key,
                 model=embedding_model

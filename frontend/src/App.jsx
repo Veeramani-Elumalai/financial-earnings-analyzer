@@ -24,6 +24,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
 const COMPANIES = [
   { company_name: "Apple Inc.", ticker: "AAPL", default_quarter: "Q4", default_year: 2023 },
   { company_name: "Microsoft Corporation", ticker: "MSFT", default_quarter: "Q4", default_year: 2023 },
@@ -56,8 +58,8 @@ export default function App() {
 
   const fetchStatus = () => {
     Promise.all([
-      fetch('/api/v1/health').then((r) => r.json()),
-      fetch('/api/v1/vector-store/status').then((r) => r.json())
+      fetch(`${API_BASE_URL}/api/v1/health`).then((r) => r.json()),
+      fetch(`${API_BASE_URL}/api/v1/vector-store/status`).then((r) => r.json())
     ])
       .then(([healthData, vsData]) => {
         setHealth(healthData);
@@ -72,7 +74,7 @@ export default function App() {
 
   const handleRunIngestion = () => {
     setIngesting(true);
-    fetch('/api/v1/ingest', { method: 'POST' })
+    fetch(`${API_BASE_URL}/api/v1/ingest`, { method: 'POST' })
       .then((res) => res.json())
       .then(() => {
         setIngesting(false);
@@ -100,7 +102,7 @@ export default function App() {
       top_k: 4
     };
 
-    fetch('/api/v1/qa', {
+    fetch(`${API_BASE_URL}/api/v1/qa`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)

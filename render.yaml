@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: financial-earnings-analyzer-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ENVIRONMENT
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash
+      - key: CHROMA_DB_DIR
+        value: ./chroma_db
+      - key: CHROMA_COLLECTION_NAME
+        value: earnings_call_transcripts
+      - key: ALLOWED_ORIGINS
+        value: "*"
