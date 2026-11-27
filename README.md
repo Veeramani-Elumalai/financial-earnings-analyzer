@@ -2,6 +2,8 @@
 
 An enterprise-grade, production-quality RAG (Retrieval-Augmented Generation) application designed for financial analysts and investors. It enables querying quarterly earnings-call transcripts using natural language, retrieving grounded passages, and synthesizing precise financial insights with exact source citations powered by **Google Gemini**.
 
+🌐 **Live Demo:** [https://financial-earnings-analyzer.vercel.app/](https://financial-earnings-analyzer.vercel.app/)
+
 ---
 
 ## 🎯 What It Does
